@@ -18,7 +18,7 @@ export default function Providers({ children }) {
   const [session, setSessionState] = useState(null); // {id,name,bio}
   const sessRef = useRef(null);
   const [ready, setReady] = useState(false);
-  const [theme, setTheme] = useState("light");
+  const [theme] = useState("light");
   const [modal, setModal] = useState(null);
   const [toasts, setToasts] = useState([]);
 
@@ -47,16 +47,12 @@ export default function Providers({ children }) {
     toast("Link copied");
   }, [toast]);
 
-  /* ---- theme (light / dark) ---- */
+  /* ---- light editorial theme ---- */
   useEffect(() => {
-    const t = store.get("pulse_theme", "light");
-    setTheme(t);
-    document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.theme = "light";
   }, []);
   const toggleDark = useCallback(() => {
-    const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    setTheme(t); store.set("pulse_theme", t);
-    document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.theme = "light";
   }, []);
 
   /* ---- auth ---- */

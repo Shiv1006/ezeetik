@@ -31,7 +31,7 @@ export default function Nav() {
             ) : (
               <button type="button" className="btn btn-g btn-s hide-m" onClick={() => authModal("in")}>Sign in</button>
             )}
-            <Link className="btn btn-k btn-s" href="/create"><Plus size={16} strokeWidth={1.65} aria-hidden="true" /> Create</Link>
+            <Link className="btn btn-p btn-s" href="/create"><Plus size={16} strokeWidth={1.65} aria-hidden="true" /> Create</Link>
           </div>
         </div>
       </nav>

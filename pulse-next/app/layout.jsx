@@ -36,9 +36,6 @@ export const metadata = {
 
 export const viewport = { width: "device-width", initialScale: 1 };
 
-/* Sets the saved theme or light default before first paint */
-const themeScript = `try{var t=JSON.parse(localStorage.getItem('pulse_theme'))||'light';document.documentElement.dataset.theme=t}catch(e){}`;
-
 export default function RootLayout({ children }) {
   return (
     <html
@@ -47,9 +44,7 @@ export default function RootLayout({ children }) {
       className={`${inter.variable} ${bricolage.variable}`}
       suppressHydrationWarning
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+      <head />
       <body>
         <Providers>{children}</Providers>
       </body>

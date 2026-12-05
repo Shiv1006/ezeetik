@@ -8,6 +8,7 @@ import {
 } from "@/lib/seo";
 import { fetchPublishedSurveysServer } from "@/lib/server-data";
 import MiniSurvey from "@/components/MiniSurvey";
+import MotionReveal from "@/components/MotionReveal";
 import SurveyCard from "@/components/SurveyCard";
 import JsonLd from "@/components/JsonLd";
 import {
@@ -15,8 +16,6 @@ import {
   BarChart3,
   BookOpen,
   Briefcase,
-  CheckCircle2,
-  ClipboardList,
   Flame,
   GraduationCap,
   HelpCircle,
@@ -185,6 +184,7 @@ export default async function HomePage() {
           </div>
 
           <div className="stage">
+            <div className="stage-orbit" aria-hidden="true" />
             <div className="float f1">
               <i><Flame size={14} strokeWidth={1.65} aria-hidden="true" /></i>Interactive format
             </div>
@@ -208,82 +208,89 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <div className="strip" aria-hidden="true">
+      <div className="strip" aria-label="Popular survey categories">
         <div className="strip-track">
           {[...MARQUEE, ...MARQUEE].map((m, i) => (
-            <span key={i}>{m}</span>
+            <Link key={`${m}-${i}`} href={`/discover?q=${encodeURIComponent(m)}`}>{m}</Link>
           ))}
         </div>
       </div>
 
       {/* 2. Clear Product Explanation & 3. Core Product Features */}
       <section className="wrap sec" aria-labelledby="features-heading">
-        <div className="sec-head center">
-          <h2 id="features-heading" className="sec-title">
-            Everything you need to build, share, and analyze surveys
-          </h2>
-          <p className="sec-sub">
-            Whether you are gathering customer feedback, running an employee pulse check, or polling
-            a classroom, EzeeTik keeps survey creation focused and fast.
-          </p>
-        </div>
-
-        <div className="bento">
-          <Link href="/features/survey-sharing" className="card tile col t1">
-            <div className="deco" />
-            <div className="share-row" aria-hidden="true">
-              <span><Share2 size={14} strokeWidth={1.65} /></span>
-              <span>WhatsApp</span>
-              <span>X</span>
-              <span>in</span>
-              <span>QR</span>
-            </div>
-            <span className="big-ic" aria-hidden="true"><Rocket size={22} strokeWidth={1.6} /></span>
-            <h3>Share everywhere in one tap</h3>
-            <p>
-              Distribute surveys via direct link, WhatsApp, Telegram, LinkedIn, X, Email, SMS,
-              scannable QR codes, or downloadable PNG story cards.
+        <MotionReveal>
+          <div className="sec-head center">
+            <h2 id="features-heading" className="sec-title">
+              Everything you need to build, share, and analyze surveys
+            </h2>
+            <p className="sec-sub">
+              Whether you are gathering customer feedback, running an employee pulse check, or polling
+              a classroom, EzeeTik keeps survey creation focused and fast.
             </p>
-          </Link>
+          </div>
 
-          <Link href="/features/online-survey-maker" className="card tile t2">
-            <span className="big-ic" aria-hidden="true"><Zap size={22} strokeWidth={1.6} /></span>
-            <h3>Visual survey builder</h3>
-            <p>
-              Draft questions with autosave, custom themes, required toggles, and optional closing
-              deadlines.
-            </p>
-          </Link>
+          <div className="bento">
+            <Link href="/features/survey-sharing" className="card tile col t1">
+              <div className="deco" />
+              <div className="share-row" aria-hidden="true">
+                <span><Share2 size={14} strokeWidth={1.65} /></span>
+                <span>WhatsApp</span>
+                <span>X</span>
+                <span>in</span>
+                <span>QR</span>
+              </div>
+              <span className="big-ic" aria-hidden="true"><Rocket size={22} strokeWidth={1.6} /></span>
+              <h3>Share everywhere in one tap</h3>
+              <p>
+                Distribute surveys via direct link, WhatsApp, Telegram, LinkedIn, X, Email, SMS,
+                scannable QR codes, or downloadable PNG story cards.
+              </p>
+            </Link>
 
-          <Link href="/features/survey-question-types" className="card tile t3">
-            <span className="big-ic" aria-hidden="true"><ListChecks size={22} strokeWidth={1.6} /></span>
-            <h3>10 question types</h3>
-            <p>
-              Combine single choice, multiple choice, Yes/No, star ratings, NPS (0–10), and text
-              inputs.
-            </p>
-          </Link>
+            <Link href="/features/online-survey-maker" className="card tile t2">
+              <span className="big-ic" aria-hidden="true"><Zap size={22} strokeWidth={1.6} /></span>
+              <h3>Visual survey builder</h3>
+              <p>
+                Draft questions with autosave, custom themes, required toggles, and optional closing
+                deadlines.
+              </p>
+            </Link>
 
-          <Link href="/features/survey-analytics" className="card tile dark t4">
-            <div className="mini-bars" aria-hidden="true">
-              {[28, 44, 36, 58, 48, 70, 92].map((h, i) => (
-                <i key={i} style={{ height: h + "%" }} />
-              ))}
-            </div>
-            <span className="big-ic" aria-hidden="true"><BarChart3 size={22} strokeWidth={1.6} /></span>
-            <h3>Live results &amp; CSV export</h3>
-            <p>
-              Track total responses, average completion time, 7-day response trends, NPS scores,
-              and export question summaries to CSV anytime.
-            </p>
-          </Link>
-        </div>
+            <Link href="/features/survey-question-types" className="card tile t3">
+              <span className="big-ic" aria-hidden="true"><ListChecks size={22} strokeWidth={1.6} /></span>
+              <h3>10 question types</h3>
+              <p>
+                Combine single choice, multiple choice, Yes/No, star ratings, NPS (0–10), and text
+                inputs.
+              </p>
+            </Link>
 
-        <div style={{ textAlign: "center", marginTop: "24px" }}>
-          <Link className="btn btn-g" href="/features">
-            Explore all EzeeTik features <ArrowRight size={16} strokeWidth={1.65} aria-hidden="true" />
-          </Link>
-        </div>
+            <Link href="/features/survey-analytics" className="card tile analytics-card t4">
+              <div className="mini-bars-wrap" aria-hidden="true">
+                <svg className="mini-trend" viewBox="0 0 118 18">
+                  <path d="M2 15 Q 24 14, 38 10 T 76 7 T 116 2" />
+                </svg>
+                <div className="mini-bars">
+                  {[28, 44, 36, 58, 48, 70, 92].map((h, i) => (
+                    <i key={i} style={{ height: h + "%" }} />
+                  ))}
+                </div>
+              </div>
+              <span className="big-ic" aria-hidden="true"><BarChart3 size={22} strokeWidth={1.6} /></span>
+              <h3>Live results &amp; CSV export</h3>
+              <p>
+                Track total responses, average completion time, 7-day response trends, NPS scores,
+                and export question summaries to CSV anytime.
+              </p>
+            </Link>
+          </div>
+
+          <div style={{ textAlign: "center", marginTop: "24px" }}>
+            <Link className="btn btn-g" href="/features">
+              Explore all EzeeTik features <ArrowRight size={16} strokeWidth={1.65} aria-hidden="true" />
+            </Link>
+          </div>
+        </MotionReveal>
       </section>
 
       {/* 4. How EzeeTik Works */}
@@ -553,16 +560,12 @@ export default async function HomePage() {
             Build a questionnaire in minutes, share it anywhere, and watch real-time responses
             arrive—free to start.
           </p>
-          <div style={{ display: "flex", gap: ".8rem", justifyContent: "center", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
             <Link className="btn btn-p btn-lg" href="/create">
-              Create Your Free Survey <ArrowRight size={18} aria-hidden="true" />
+              Create Your Free Survey <ArrowRight size={16} strokeWidth={1.65} aria-hidden="true" />
             </Link>
-            <Link
-              className="btn btn-lg"
-              href="/survey-templates"
-              style={{ background: "rgba(255,255,255,.12)", color: "#fff", border: "1px solid rgba(255,255,255,.25)" }}
-            >
-              <LayoutTemplate size={18} aria-hidden="true" /> Browse Templates
+            <Link className="btn btn-g btn-lg" href="/survey-templates">
+              <LayoutTemplate size={16} strokeWidth={1.65} aria-hidden="true" /> Browse Templates
             </Link>
           </div>
         </div>

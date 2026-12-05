@@ -161,22 +161,18 @@ export default async function BlogArticlePage({ params }) {
           </section>
         )}
 
-        <section className="cta" style={{ padding: "2.6rem 1.5rem" }}>
-          <h2 style={{ fontSize: "clamp(1.5rem, 3vw, 2.2rem)" }}>
+        <section className="cta" style={{ padding: "40px 24px" }}>
+          <h2 style={{ fontSize: "clamp(1.5rem, 3vw, 2.1rem)" }}>
             Put this guide into practice with EzeeTik
           </h2>
           <p>
             Create a free online survey, share via link or QR code, and inspect live analytics.
           </p>
-          <div style={{ display: "flex", gap: ".7rem", justifyContent: "center", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
             <Link className="btn btn-p" href="/create">
-              Create Your Free Survey <ArrowRight size={16} aria-hidden="true" />
+              Create Your Free Survey <ArrowRight size={16} strokeWidth={1.65} aria-hidden="true" />
             </Link>
-            <Link
-              className="btn"
-              href="/survey-templates"
-              style={{ background: "rgba(255,255,255,.12)", color: "#fff", border: "1px solid rgba(255,255,255,.25)" }}
-            >
+            <Link className="btn btn-g" href="/survey-templates">
               Browse Templates
             </Link>
           </div>

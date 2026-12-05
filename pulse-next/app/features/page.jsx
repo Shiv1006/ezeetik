@@ -48,13 +48,9 @@ export default function FeaturesPage() {
         <div className="cta">
           <h2>Start creating your free survey today</h2>
           <p>Launch a new survey from scratch or start with one of our proven templates.</p>
-          <div style={{ display: "flex", gap: ".8rem", justifyContent: "center", flexWrap: "wrap" }}>
+          <div style={{ display: "flex", gap: "12px", justifyContent: "center", flexWrap: "wrap" }}>
             <Link className="btn btn-p btn-lg" href="/create">Start Creating a Survey</Link>
-            <Link
-              className="btn btn-lg"
-              href="/survey-templates"
-              style={{ background: "rgba(255,255,255,.12)", color: "#fff", border: "1px solid rgba(255,255,255,.25)" }}
-            >
+            <Link className="btn btn-g btn-lg" href="/survey-templates">
               Explore Survey Templates
             </Link>
           </div>

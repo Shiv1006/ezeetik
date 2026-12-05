@@ -16,7 +16,7 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px 72px",
-          background: "linear-gradient(135deg, #0e0e18 0%, #1c1738 55%, #2a183a 100%)",
+          background: "linear-gradient(135deg, #6c47ff 0%, #9b4dff 50%, #ff5c8a 100%)",
           color: "#ffffff",
           fontFamily: "system-ui, sans-serif",
         }}
@@ -36,7 +36,7 @@ export default function OpenGraphImage() {
               width: 44,
               height: 44,
               borderRadius: 12,
-              background: "linear-gradient(120deg, #6c47ff, #ff5c8a)",
+              background: "rgba(255,255,255,0.22)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -59,7 +59,7 @@ export default function OpenGraphImage() {
           >
             Create Free Online Surveys &amp; Collect Meaningful Feedback
           </div>
-          <div style={{ fontSize: 28, color: "rgba(255,255,255,0.78)", lineHeight: 1.4 }}>
+          <div style={{ fontSize: 28, color: "rgba(255,255,255,0.9)", lineHeight: 1.4 }}>
             Build interactive questionnaires, share via link or QR code, and analyze live results.
           </div>
         </div>
@@ -69,7 +69,7 @@ export default function OpenGraphImage() {
             display: "flex",
             gap: "18px",
             fontSize: 22,
-            color: "rgba(255,255,255,0.85)",
+            color: "rgba(255,255,255,0.92)",
           }}
         >
           <span>www.ezeetik.com</span>
