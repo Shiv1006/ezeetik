@@ -44,12 +44,104 @@ export default function Results() {
 
   function exportCSV() {
     const cell = (v) => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-    const head = ["response_id", "date", "duration_ms", ...s.questions.map((x) => x.text)].map(cell).join(",");
-    const rows = rs.map((r) => [r.id, new Date(r.ts).toISOString(), r.dur, ...s.questions.map((x) => { const v = r.answers[x.id]; return Array.isArray(v) ? v.join(";") : v; })].map(cell).join(","));
-    const blob = new Blob([[head, ...rows].join("\n")], { type: "text/csv" });
+
+    const items = ag.map((a) => {
+      const qText = a.q.text || "Untitled Question";
+      const totalAnswers = a.total || 0;
+
+      const calcPct = (count) => {
+        if (!totalAnswers) return "0%";
+        const p = Math.round((count / totalAnswers) * 1000) / 10;
+        return (p % 1 === 0 ? p : p.toFixed(1)) + "%";
+      };
+
+      let options = [];
+
+      if (["single", "yesno", "dropdown", "multi"].includes(a.q.type)) {
+        const countMap = Object.fromEntries(a.counts || []);
+        const definedOpts = a.q.type === "yesno"
+          ? ["Yes", "No"]
+          : Array.isArray(a.q.options) && a.q.options.length
+            ? a.q.options
+            : [];
+        const allOpts = [...new Set([...definedOpts, ...Object.keys(countMap)])];
+
+        if (allOpts.length) {
+          options = allOpts.map((opt) => {
+            const count = countMap[opt] || 0;
+            return { label: opt, count, pct: calcPct(count) };
+          });
+        } else {
+          options = [{ label: "No options", count: 0, pct: "0%" }];
+        }
+      } else if (a.q.type === "rating") {
+        for (let star = 1; star <= 5; star++) {
+          const count = a.distr ? (a.distr[star] || 0) : 0;
+          options.push({
+            label: `${star} Star${star > 1 ? "s" : ""}`,
+            count,
+            pct: calcPct(count),
+          });
+        }
+      } else if (a.q.type === "nps") {
+        for (let score = 0; score <= 10; score++) {
+          const count = a.distr ? (a.distr[score] || 0) : 0;
+          options.push({
+            label: `Score ${score}`,
+            count,
+            pct: calcPct(count),
+          });
+        }
+      } else if (a.texts) {
+        const counts = {};
+        a.texts.forEach((txt) => {
+          const val = String(txt ?? "").trim();
+          if (val) counts[val] = (counts[val] || 0) + 1;
+        });
+        const entries = Object.entries(counts).sort((x, y) => y[1] - x[1]);
+        if (entries.length > 0) {
+          options = entries.map(([val, count]) => ({
+            label: val,
+            count,
+            pct: calcPct(count),
+          }));
+        } else {
+          options = [{ label: "No responses", count: 0, pct: "0%" }];
+        }
+      } else {
+        options = [{ label: "—", count: 0, pct: "0%" }];
+      }
+
+      return { qText, options };
+    });
+
+    const maxOpts = Math.max(...items.map((it) => it.options.length), 1);
+
+    const head = ["Question"];
+    for (let i = 1; i <= maxOpts; i++) {
+      head.push(`Option ${i}`, `Responses ${i}`, `Percentage ${i}`);
+    }
+
+    const rows = items.map((it) => {
+      const row = [it.qText];
+      it.options.forEach((opt) => {
+        row.push(opt.label, opt.count, opt.pct);
+      });
+      while (row.length < head.length) {
+        row.push("", "", "");
+      }
+      return row;
+    });
+
+    const csvContent = [
+      head.map(cell).join(","),
+      ...rows.map((r) => r.map(cell).join(","))
+    ].join("\n");
+
+    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = (s.title.replace(/\W+/g, "-").toLowerCase() || "survey") + "-responses.csv";
+    a.download = (s.title.replace(/\W+/g, "-").toLowerCase() || "survey") + "-summary.csv";
     a.click();
     toast("CSV downloaded ⬇");
   }
@@ -61,7 +153,7 @@ export default function Results() {
         <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
           <button className="btn btn-p" onClick={() => openShare(s)}>↗ Share</button>
           {s.status === "draft" && <Link className="btn btn-g" href={`/builder/${id}`}>✏️ Edit</Link>}
-          <button className="btn btn-g" onClick={exportCSV}>⬇ CSV</button>
+          <button className="btn btn-g" onClick={exportCSV}>⬇ Download Survey CSV</button>
         </div>
       </div>
 
