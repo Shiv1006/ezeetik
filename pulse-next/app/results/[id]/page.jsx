@@ -7,7 +7,8 @@ import Link from "next/link";
 import { SURVEY_SEL, aggregated, fetchAllResponses, q, reg, topWords } from "@/lib/data";
 import { sb } from "@/lib/supabase";
 import { BarsHTML, Distr, Sparkline } from "@/components/ResultBars";
-import { Fail, Loading, NeedAuth } from "@/components/Ui";
+import { Fail, Loading, NeedAuth, StatusDot } from "@/components/Ui";
+import { AlertCircle, Award, BarChart3, Download, Lightbulb, Minus, Pencil, Share2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -143,17 +144,23 @@ export default function Results() {
     a.href = URL.createObjectURL(blob);
     a.download = (s.title.replace(/\W+/g, "-").toLowerCase() || "survey") + "-summary.csv";
     a.click();
-    toast("CSV downloaded ⬇");
+    toast("CSV downloaded");
   }
 
   return (
     <div className="wrap page">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: ".8rem", marginBottom: "1.6rem" }}>
-        <div className="page-head" style={{ margin: 0 }}><h1>{s.title}</h1><p>📊 Live analytics · {s.status === "draft" ? "draft (not collecting yet)" : "collecting responses"}</p></div>
-        <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
-          <button className="btn btn-p" onClick={() => openShare(s)}>↗ Share</button>
-          {s.status === "draft" && <Link className="btn btn-g" href={`/builder/${id}`}>✏️ Edit</Link>}
-          <button className="btn btn-g" onClick={exportCSV}>⬇ Download Survey CSV</button>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", flexWrap: "wrap", gap: "12px", marginBottom: "24px" }}>
+        <div className="page-head" style={{ margin: 0 }}>
+          <h1>{s.title}</h1>
+          <p style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+            <BarChart3 size={16} strokeWidth={1.65} aria-hidden="true" />
+            <span>Live analytics · {s.status === "draft" ? "draft (not collecting yet)" : "collecting responses"}</span>
+          </p>
+        </div>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <button className="btn btn-p" onClick={() => openShare(s)}><Share2 size={16} strokeWidth={1.65} aria-hidden="true" /> Share</button>
+          {s.status === "draft" && <Link className="btn btn-g" href={`/builder/${id}`}><Pencil size={16} strokeWidth={1.65} aria-hidden="true" /> Edit</Link>}
+          <button className="btn btn-g" onClick={exportCSV}><Download size={16} strokeWidth={1.65} aria-hidden="true" /> Download Survey CSV</button>
         </div>
       </div>
 
@@ -164,7 +171,7 @@ export default function Results() {
         <div className="card stat"><div className="v">{conv}%</div><div className="l">View → response</div></div>
       </div>
 
-      <div className="card card-p" style={{ marginBottom: "1.6rem" }}>
+      <div className="card card-p" style={{ marginBottom: "24px" }}>
         <b>Responses — last 7 days</b>
         <Sparkline points={perDay} />
         <div style={{ display: "flex", justifyContent: "space-between" }} className="tiny muted">
@@ -173,31 +180,41 @@ export default function Results() {
         </div>
       </div>
 
-      <h2 style={{ marginBottom: "1rem", fontSize: "1.5rem" }}>Question breakdown</h2>
-      <p className="tiny muted" style={{ marginTop: "-.6rem", marginBottom: "1rem" }}>
+      <h2 style={{ marginBottom: "16px", fontSize: "24px" }}>Question breakdown</h2>
+      <p className="tiny muted" style={{ marginTop: "-8px", marginBottom: "16px" }}>
         Each choice shows its response count and share of answers. Star-rating questions include the average score and rating distribution.
       </p>
       {ag.map((a, i) => {
         const skipped = completed - a.total, head = <b>{i + 1}. {a.q.text}</b>;
         if (a.counts) return (
-          <div key={a.q.id} className="card card-p" style={{ marginBottom: "1rem" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", gap: "1rem", flexWrap: "wrap" }}>
+          <div key={a.q.id} className="card card-p" style={{ marginBottom: "16px" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: "16px", flexWrap: "wrap" }}>
               {head}
               <span className="tiny muted">{a.total} {a.total === 1 ? "answer" : "answers"} · most picked: <b>{a.total && a.counts[0] ? a.counts[0][0] : "—"}</b>{skipped ? ` · ${skipped} skipped` : ""}</span>
             </div>
-            <div style={{ marginTop: ".8rem" }}><BarsHTML a={a} /></div>
+            <div style={{ marginTop: "12px" }}><BarsHTML a={a} /></div>
           </div>
         );
         if (a.avg != null) {
           const sc = a.q.type === "nps" ? 10 : 5;
           return (
-            <div key={a.q.id} className="card card-p" style={{ marginBottom: "1rem" }}>
+            <div key={a.q.id} className="card card-p" style={{ marginBottom: "16px" }}>
               {head}
-              <div className="tiny muted" style={{ marginTop: ".5rem" }}>{a.total} {a.q.type === "rating" ? (a.total === 1 ? "rating" : "ratings") : (a.total === 1 ? "response" : "responses")}{skipped ? ` · ${skipped} skipped` : ""}</div>
-              <div style={{ fontFamily: "var(--display)", fontSize: "2rem", fontWeight: 800, margin: ".3rem 0" }}>
+              <div className="tiny muted" style={{ marginTop: "8px" }}>{a.total} {a.q.type === "rating" ? (a.total === 1 ? "rating" : "ratings") : (a.total === 1 ? "response" : "responses")}{skipped ? ` · ${skipped} skipped` : ""}</div>
+              <div style={{ fontFamily: "var(--display)", fontSize: "32px", fontWeight: 700, margin: "4px 0", fontVariantNumeric: "tabular-nums" }}>
                 {a.q.type === "rating" && <span className="tiny muted">Average rating </span>}
                 {a.total ? a.avg.toFixed(1) : "—"}<span className="tiny muted"> / {sc}</span>{" "}
-                {a.q.type === "nps" && <span className="chip">{a.avg >= 9 ? "🌟 Promoters" : a.avg >= 7 ? "🙂 Passive" : "⚠️ Detractors"}</span>}
+                {a.q.type === "nps" && (
+                  <span className="chip">
+                    {a.avg >= 9 ? (
+                      <><Award size={14} strokeWidth={1.65} aria-hidden="true" /> Promoters</>
+                    ) : a.avg >= 7 ? (
+                      <><Minus size={14} strokeWidth={1.65} aria-hidden="true" /> Passive</>
+                    ) : (
+                      <><AlertCircle size={14} strokeWidth={1.65} aria-hidden="true" /> Detractors</>
+                    )}
+                  </span>
+                )}
               </div>
               <Distr a={a} />
             </div>
@@ -205,15 +222,18 @@ export default function Results() {
         }
         const top = topWords(a.texts, 8);
         return (
-          <div key={a.q.id} className="card card-p" style={{ marginBottom: "1rem" }}>
+          <div key={a.q.id} className="card card-p" style={{ marginBottom: "16px" }}>
             {head}
-            <p className="tiny muted" style={{ margin: ".4rem 0" }}>{a.texts.length} answers{skipped ? ` · ${skipped} skipped` : ""}</p>
+            <p className="tiny muted" style={{ margin: "8px 0" }}>{a.texts.length} answers{skipped ? ` · ${skipped} skipped` : ""}</p>
             {top.length > 0 && <div className="tag-cloud">{top.map(([w, n]) => <span key={w} className="chip">#{w} · {n}</span>)}</div>}
-            {a.texts.slice(0, 4).map((t, k) => <p key={k} className="quote">"{t}"</p>)}
+            {a.texts.slice(0, 4).map((t, k) => <p key={k} className="quote">&ldquo;{t}&rdquo;</p>)}
           </div>
         );
       })}
-      <p className="tiny muted" style={{ marginTop: "1.4rem" }}>💡 Phase 3: sentiment analysis, AI summaries, drop-off funnels & export to Excel/PDF.</p>
+      <p className="tiny muted" style={{ marginTop: "20px", display: "flex", alignItems: "center", gap: "6px" }}>
+        <Lightbulb size={14} strokeWidth={1.65} aria-hidden="true" />
+        <span>Phase 3: sentiment analysis, AI summaries, drop-off funnels &amp; export to Excel/PDF.</span>
+      </p>
     </div>
   );
 }

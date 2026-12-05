@@ -4,10 +4,45 @@ export const CATEGORIES = ["Technology","Education","Business","Customer Feedbac
 
 export const CAT_EMOJI = {Technology:"💻",Education:"🎓",Business:"💼","Customer Feedback":"💬","Product Research":"🧪","Employee Feedback":"🤝",Healthcare:"🩺",Lifestyle:"🌿",Entertainment:"🎭",Sports:"⚽",Gaming:"🎮",Politics:"🗳️",Travel:"✈️",Food:"🍜",Relationships:"💞",Personality:"🪞",Psychology:"🧠",Finance:"💰",Fashion:"👗",Movies:"🎬",Music:"🎧","Social Issues":"🌍","Academic Research":"📚","Market Research":"📈","General Polls":"🗨️",Fun:"🎉",Quizzes:"🎯",Trending:"🔥"};
 
+export const CAT_ICON = {
+  Technology: "laptop",
+  Education: "graduation",
+  Business: "briefcase",
+  "Customer Feedback": "message",
+  "Product Research": "flask",
+  "Employee Feedback": "users",
+  Healthcare: "heartPulse",
+  Lifestyle: "leaf",
+  Entertainment: "clapperboard",
+  Sports: "trophy",
+  Gaming: "gamepad",
+  Politics: "vote",
+  Travel: "plane",
+  Food: "utensils",
+  Relationships: "heart",
+  Personality: "sparkles",
+  Psychology: "brain",
+  Finance: "wallet",
+  Fashion: "shirt",
+  Movies: "film",
+  Music: "headphones",
+  "Social Issues": "globe",
+  "Academic Research": "book",
+  "Market Research": "trending",
+  "General Polls": "poll",
+  Fun: "party",
+  Quizzes: "target",
+  Trending: "flame",
+};
+
 export function catMeta(c) {
   const i = Math.max(0, CATEGORIES.indexOf(c));
   const h = (i * 47 + 250) % 360;
-  return { e: CAT_EMOJI[c] || "✨", bg: `linear-gradient(135deg,hsl(${h} 85% 60%),hsl(${(h + 45) % 360} 90% 56%))` };
+  return {
+    e: CAT_EMOJI[c] || "✨",
+    icon: CAT_ICON[c] || "sparkles",
+    bg: `linear-gradient(135deg,hsl(${h} 85% 60%),hsl(${(h + 45) % 360} 90% 56%))`,
+  };
 }
 
 export const QUESTION_TYPES = {

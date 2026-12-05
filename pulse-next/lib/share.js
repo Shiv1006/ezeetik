@@ -19,9 +19,9 @@ export function downloadCard(s, ratio) {
   const ty = H * (ratio === "story" ? 0.32 : 0.42);
   x.fillText(title, W / 2, ty);
   x.font = `600 ${W * 0.034}px Inter,system-ui,sans-serif`; x.fillStyle = "rgba(255,255,255,.92)";
-  x.fillText(`🔥 ${s.questions.length} questions   ⏱ ~${estTime(s)} seconds`, W / 2, ty + W * 0.08);
+  x.fillText(`${s.questions.length} questions  ·  ~${estTime(s)} seconds`, W / 2, ty + W * 0.08);
   const r = cnt(s.id);
-  if (r > 0) x.fillText(`▶ ${r} people already answered`, W / 2, ty + W * 0.135);
+  if (r > 0) x.fillText(`${r} people already answered`, W / 2, ty + W * 0.135);
   const pw = W * 0.56, ph = W * 0.11, px = (W - pw) / 2, py = H * (ratio === "story" ? 0.55 : 0.62);
   x.fillStyle = "#fff";
   if (x.roundRect) { x.beginPath(); x.roundRect(px, py, pw, ph, ph / 2); x.fill(); } else x.fillRect(px, py, pw, ph);

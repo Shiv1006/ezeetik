@@ -1,13 +1,37 @@
 import "./globals.css";
+import { Bricolage_Grotesque, Inter } from "next/font/google";
 import Providers from "@/components/Providers";
+import { SITE_NAME, SITE_URL, buildMetadata } from "@/lib/seo";
+
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+  variable: "--font-bricolage",
+});
 
 export const metadata = {
-  title: "EzeeTik — Create Surveys People Actually Want to Answer",
-  description: "EzeeTik makes it easy to create beautiful surveys, share them, and watch responses grow.",
-  openGraph: {
-    title: "EzeeTik — Viral Survey Platform",
-    description: "Create beautiful surveys, share them everywhere, and watch responses grow.",
-  },
+  metadataBase: new URL(SITE_URL),
+  ...buildMetadata({
+    title: "Free Online Survey Maker | Create & Share Surveys - EzeeTik",
+    description:
+      "Create free online surveys with EzeeTik. Build questionnaires, collect feedback, share surveys and explore useful templates for customers, students and employees.",
+    path: "/",
+  }),
+  applicationName: SITE_NAME,
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? {
+        verification: {
+          google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION,
+        },
+      }
+    : {}),
 };
 
 export const viewport = { width: "device-width", initialScale: 1 };
@@ -17,17 +41,13 @@ const themeScript = `try{var t=JSON.parse(localStorage.getItem('pulse_theme'))||
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" data-theme="light" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="light"
+      className={`${inter.variable} ${bricolage.variable}`}
+      suppressHydrationWarning
+    >
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-        <script
-          async
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1151707142950550"
-          crossOrigin="anonymous"
-        />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
       <body>

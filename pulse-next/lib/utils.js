@@ -44,17 +44,20 @@ export function formatDeadline(ts) {
 }
 
 export const surveyURL = (s) =>
-  `${typeof window !== "undefined" ? window.location.origin : ""}/s/${s.slug}`;
+  `${typeof window !== "undefined" ? window.location.origin : "https://www.ezeetik.com"}/s/${s.slug}`;
 
-export const shortURL = (s) => `pulse.to/s/${s.code || s.slug}`;
+export const shortURL = (s) => `ezeetik.com/s/${s.code || s.slug}`;
 
 export function confettiBurst() {
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const em = ["🎉", "✨", "🎊", "⭐", "💜", "🔥"];
-  for (let i = 0; i < 26; i++) {
+  const colors = ["#6c47ff", "#ff5c8a", "#12a150", "#0a84ff", "#ffb020"];
+  for (let i = 0; i < 24; i++) {
     const d = document.createElement("div");
     d.className = "confetti";
-    d.textContent = em[i % em.length];
+    d.style.width = "8px";
+    d.style.height = "8px";
+    d.style.borderRadius = i % 2 === 0 ? "50%" : "2px";
+    d.style.background = colors[i % colors.length];
     d.style.left = Math.random() * 100 + "vw";
     d.style.animationDelay = Math.random() * 0.6 + "s";
     document.body.appendChild(d);

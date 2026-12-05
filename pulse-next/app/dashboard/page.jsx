@@ -9,8 +9,8 @@ import { REG, SURVEY_SEL, cnt, insertSurvey, loadCounts, q, reg, viralScore } fr
 import { formatDeadline } from "@/lib/utils";
 import { parseImportedSurvey } from "@/lib/importer";
 import { sb } from "@/lib/supabase";
-import { Fail, Loading, NeedAuth } from "@/components/Ui";
-import { BarChart3, Edit3, Flame, Inbox, Play, Rocket, Share2, Trash2, Upload } from "lucide-react";
+import { Fail, Loading, NeedAuth, CategoryIcon, StatusDot } from "@/components/Ui";
+import { BarChart3, Edit3, FileEdit, Flame, Inbox, Lock, Play, Rocket, Share2, Trash2 } from "lucide-react";
 
 export default function Dashboard() {
   const router = useRouter();
@@ -39,7 +39,7 @@ export default function Dashboard() {
     try {
       await q(sb.from("surveys").update({ status: "published", published_at: new Date().toISOString() }).eq("id", s.id));
       s.status = "published";
-      toast("Published! 🎉");
+      toast("Survey published");
       openShare(s);
       reload();
     } catch (e) { toast(e.message); }
@@ -75,14 +75,22 @@ export default function Dashboard() {
             return (
               <article key={s.id} className="scard" style={{ cursor: "default" }}>
                 <div className="cover" style={{ background: m.bg, height: 92 }}>
-                  <span className="cov-hot"><Flame size={12} /> {viralScore(s)}</span>
-                  <span className="cov-emoji" style={{ fontSize: "2rem" }}>{m.e}</span>
-                  <span className="cov-cat">{s.status === "draft" ? "📝 Draft" : s.status === "published" && s.expiresAt && Date.now() > s.expiresAt ? "🔒 Closed" : "🟢 Live"}</span>
+                  <span className="cov-hot"><Flame size={14} strokeWidth={1.65} aria-hidden="true" /> {viralScore(s)}</span>
+                  <span className="cov-icon-box" aria-hidden="true"><CategoryIcon category={s.category} size={20} strokeWidth={1.65} /></span>
+                  <span className="cov-cat">
+                    {s.status === "draft" ? (
+                      <><FileEdit size={12} strokeWidth={1.65} aria-hidden="true" /> Draft</>
+                    ) : s.status === "published" && s.expiresAt && Date.now() > s.expiresAt ? (
+                      <><Lock size={12} strokeWidth={1.65} aria-hidden="true" /> Closed</>
+                    ) : (
+                      <><StatusDot tone="good" /> Live</>
+                    )}
+                  </span>
                 </div>
                 <div className="sbody">
                   <h3 onClick={() => router.push(s.status === "draft" ? `/builder/${s.id}` : `/s/${s.slug}`)} style={{ cursor: "pointer" }}>{s.title}</h3>
                   <div className="by">
-                    {s.questions.length} questions · <Play size={13} /> {r} responses · <Share2 size={13} /> {s.shares || 0} shares
+                    {s.questions.length} questions · <Play size={14} strokeWidth={1.65} aria-hidden="true" /> {r} responses · <Share2 size={14} strokeWidth={1.65} aria-hidden="true" /> {s.shares || 0} shares
                     {s.status === "published" && s.expiresAt && (
                       <span style={{ color: Date.now() > s.expiresAt ? "var(--bad)" : "var(--muted)" }}>
                         {" "}· {Date.now() > s.expiresAt ? "Closed" : `Ends in ${formatDeadline(s.expiresAt)}`}
@@ -90,13 +98,13 @@ export default function Dashboard() {
                     )}
                   </div>
                   <div className="card-actions" style={{ marginTop: "auto" }}>
-                    <button className="btn btn-g btn-s" onClick={() => openShare(s)}><Share2 size={14} /> Share</button>
-                    <Link className="btn btn-g btn-s" href={`/results/${s.id}`}><BarChart3 size={14} /> Results</Link>
-                    {s.status === "draft" && <Link className="btn btn-g btn-s" href={`/builder/${s.id}`}><Edit3 size={14} /> Edit</Link>}
+                    <button className="btn btn-g btn-s" onClick={() => openShare(s)}><Share2 size={14} strokeWidth={1.65} aria-hidden="true" /> Share</button>
+                    <Link className="btn btn-g btn-s" href={`/results/${s.id}`}><BarChart3 size={14} strokeWidth={1.65} aria-hidden="true" /> Results</Link>
+                    {s.status === "draft" && <Link className="btn btn-g btn-s" href={`/builder/${s.id}`}><Edit3 size={14} strokeWidth={1.65} aria-hidden="true" /> Edit</Link>}
                     {s.status === "draft"
-                      ? <button className="btn btn-p btn-s" onClick={() => publish(s)}><Rocket size={14} /> Publish</button>
-                      : <Link className="btn btn-k btn-s" href={`/s/${s.slug}`}><Play size={14} /> Open</Link>}
-                    <button className="btn btn-d btn-s" onClick={() => del(s.id)} title="Delete"><Trash2 size={14} /></button>
+                      ? <button className="btn btn-p btn-s" onClick={() => publish(s)}><Rocket size={14} strokeWidth={1.65} aria-hidden="true" /> Publish</button>
+                      : <Link className="btn btn-k btn-s" href={`/s/${s.slug}`}><Play size={14} strokeWidth={1.65} aria-hidden="true" /> Open</Link>}
+                    <button className="btn btn-d btn-s" onClick={() => del(s.id)} title="Delete" aria-label="Delete survey"><Trash2 size={14} strokeWidth={1.65} aria-hidden="true" /></button>
                   </div>
                 </div>
               </article>
@@ -104,7 +112,11 @@ export default function Dashboard() {
           })}
         </div>
       ) : (
-        <div className="card empty"><div className="big"><Inbox size={38} /></div>No surveys yet.<br /><br /><Link className="btn btn-p" href="/create">Create your first survey →</Link></div>
+        <div className="card empty">
+          <div className="icon-status" aria-hidden="true"><Inbox size={32} strokeWidth={1.5} /></div>
+          <p style={{ marginBottom: "16px" }}>No surveys yet.</p>
+          <Link className="btn btn-p" href="/create">Create your first survey →</Link>
+        </div>
       )}
     </div>
   );
