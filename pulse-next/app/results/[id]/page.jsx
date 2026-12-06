@@ -232,7 +232,7 @@ export default function Results() {
       })}
       <p className="tiny muted" style={{ marginTop: "20px", display: "flex", alignItems: "center", gap: "6px" }}>
         <Lightbulb size={14} strokeWidth={1.65} aria-hidden="true" />
-        <span>Phase 3: sentiment analysis, AI summaries, drop-off funnels &amp; export to Excel/PDF.</span>
+        <span>Additional analytics and export formats are planned for future updates.</span>
       </p>
     </div>
   );

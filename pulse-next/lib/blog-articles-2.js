@@ -72,7 +72,7 @@ export const BLOG_ARTICLES_PART_2 = [
     relatedTemplateSlug: "product-feedback-survey",
     relatedSlugs: [
       "survey-design/how-to-write-effective-survey-questions",
-      "features/survey-question-types",
+      "survey-design/anonymous-surveys-complete-guide",
       "survey-guides/how-to-improve-survey-response-rates",
     ],
     sections: [

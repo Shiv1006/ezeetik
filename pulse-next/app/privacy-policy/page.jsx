@@ -52,10 +52,9 @@ export default function PrivacyPolicyPage() {
         <section className="card card-p">
           <h2 style={{ fontSize: "1.3rem", marginBottom: ".55rem" }}>3. Browser Storage &amp; Essential Preferences</h2>
           <p className="muted" style={{ lineHeight: 1.75 }}>
-            EzeeTik uses browser local storage and session storage to remember your light/dark theme
-            preference (<span className="code">pulse_theme</span>), prevent duplicate submissions on
-            surveys you have already completed (<span className="code">pulse_responded</span>), and
-            count unique page views during a browsing session.
+            EzeeTik uses browser local storage and session storage to prevent duplicate submissions
+            on surveys you have already completed (<span className="code">pulse_responded</span>) and
+            to count unique page views during a browsing session.
           </p>
         </section>
 

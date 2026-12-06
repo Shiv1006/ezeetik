@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CheckCircle2, Send } from "lucide-react";
+import { Check, CheckCircle2, Copy, Send } from "lucide-react";
 
 export default function ContactForm({ contactEmail }) {
   const [name, setName] = useState("");
@@ -9,6 +9,9 @@ export default function ContactForm({ contactEmail }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const formattedBody = `Name: ${name.trim()}\nReply-To: ${email.trim()}\nTopic: ${topic}\n\n${message.trim()}`;
 
   function handleSubmit(e) {
     e.preventDefault();
@@ -30,6 +33,14 @@ export default function ContactForm({ contactEmail }) {
     setSubmitted(true);
   }
 
+  async function copyInquiry() {
+    try {
+      await navigator.clipboard.writeText(formattedBody);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {}
+  }
+
   if (submitted) {
     return (
       <div className="card card-p" style={{ textAlign: "center", padding: "40px 24px" }}>
@@ -37,30 +48,60 @@ export default function ContactForm({ contactEmail }) {
           <CheckCircle2 size={32} strokeWidth={1.5} aria-hidden="true" />
         </div>
         <h2 style={{ fontSize: "22px", marginBottom: "8px" }}>
-          {contactEmail ? "Your email draft is ready" : "Inquiry prepared"}
+          {contactEmail ? "Your email draft is ready" : "Thanks for reaching out"}
         </h2>
         <p className="muted" style={{ maxWidth: "30rem", margin: "0 auto 20px" }}>
-          {contactEmail
-            ? `If your email client did not open automatically, you can send your message directly to ${contactEmail}.`
-            : "Thank you for reaching out. Note that direct email routing is configured via NEXT_PUBLIC_CONTACT_EMAIL in the site environment."}
+          {contactEmail ? (
+            <>
+              If your email app did not open automatically, please send your message directly to{" "}
+              <a href={`mailto:${contactEmail}`} style={{ color: "var(--accent1)", fontWeight: 600 }}>
+                {contactEmail}
+              </a>
+              .
+            </>
+          ) : (
+            "Your inquiry details are formatted below. Please copy a copy for your records—our support inbox is currently being finalized."
+          )}
         </p>
-        <button
-          type="button"
-          className="btn btn-g"
-          onClick={() => {
-            setSubmitted(false);
-            setMessage("");
-          }}
-        >
-          Send another message
-        </button>
+        {!contactEmail && (
+          <pre
+            className="code"
+            style={{
+              textAlign: "left",
+              padding: "16px",
+              marginBottom: "20px",
+              whiteSpace: "pre-wrap",
+              lineHeight: 1.6,
+            }}
+          >
+            {formattedBody}
+          </pre>
+        )}
+        <div style={{ display: "flex", gap: "8px", justifyContent: "center", flexWrap: "wrap" }}>
+          {!contactEmail && (
+            <button type="button" className="btn btn-p" onClick={copyInquiry}>
+              {copied ? <><Check size={16} strokeWidth={1.65} aria-hidden="true" /> Copied</> : <><Copy size={16} strokeWidth={1.65} aria-hidden="true" /> Copy message</>}
+            </button>
+          )}
+          <button
+            type="button"
+            className="btn btn-g"
+            onClick={() => {
+              setSubmitted(false);
+              setCopied(false);
+              setMessage("");
+            }}
+          >
+            Send another message
+          </button>
+        </div>
       </div>
     );
   }
 
   return (
-    <form className="card card-p" onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-      <h2 style={{ fontSize: "1.35rem" }}>Send us a message</h2>
+    <form className="card card-p" onSubmit={handleSubmit} noValidate style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+      <h2 style={{ fontSize: "22px" }}>Send us a message</h2>
       <div>
         <label htmlFor="contact-name">Your name</label>
         <input id="contact-name" maxLength={80} placeholder="Alex Rivera" value={name} onChange={(e) => setName(e.target.value)} />
@@ -93,7 +134,7 @@ export default function ContactForm({ contactEmail }) {
       {error && <div className="err-box" role="alert">{error}</div>}
       <div>
         <button type="submit" className="btn btn-p">
-          <Send size={16} strokeWidth={1.65} aria-hidden="true" /> Prepare Message
+          <Send size={16} strokeWidth={1.65} aria-hidden="true" /> {contactEmail ? "Send Message" : "Format Inquiry"}
         </button>
       </div>
     </form>
