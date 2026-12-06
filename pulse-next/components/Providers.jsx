@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppContext } from "@/lib/app-context";
 import { CONFIGURED, sb } from "@/lib/supabase";
@@ -10,13 +10,15 @@ import ShareModal from "./ShareModal";
 import Setup from "./Setup";
 import Nav, { TabBar } from "./Nav";
 import Footer from "./Footer";
+import AdSenseLoader from "./AdSenseLoader";
+import Analytics from "./Analytics";
 
 export default function Providers({ children }) {
   const router = useRouter();
   const [session, setSessionState] = useState(null); // {id,name,bio}
   const sessRef = useRef(null);
   const [ready, setReady] = useState(false);
-  const [theme, setTheme] = useState("light");
+  const [theme] = useState("light");
   const [modal, setModal] = useState(null);
   const [toasts, setToasts] = useState([]);
 
@@ -32,7 +34,7 @@ export default function Providers({ children }) {
   const closeModal = useCallback(() => setModal(null), []);
   const authModal = useCallback((mode) => setModal(<AuthModal key={Date.now()} mode={mode || "in"} />), []);
   const openShare = useCallback((s) => {
-    if (s.status !== "published") { toast("Publish the survey first to share it 🚀"); return; }
+    if (s.status !== "published") { toast("Publish the survey first to share it"); return; }
     setModal(<ShareModal key={s.id + Date.now()} s={s} />);
   }, [toast]);
 
@@ -42,19 +44,15 @@ export default function Providers({ children }) {
       const ta = document.createElement("textarea");
       ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
     }
-    toast("Link copied! 🔗");
+    toast("Link copied");
   }, [toast]);
 
-  /* ---- theme (light / dark) ---- */
+  /* ---- light editorial theme ---- */
   useEffect(() => {
-    const t = store.get("pulse_theme", "light");
-    setTheme(t);
-    document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.theme = "light";
   }, []);
   const toggleDark = useCallback(() => {
-    const t = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
-    setTheme(t); store.set("pulse_theme", t);
-    document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.theme = "light";
   }, []);
 
   /* ---- auth ---- */
@@ -104,6 +102,11 @@ export default function Providers({ children }) {
 
   return (
     <AppContext.Provider value={value}>
+      <a href="#app" className="skip-link">Skip to main content</a>
+      <AdSenseLoader enabled={CONFIGURED} />
+      <Suspense fallback={null}>
+        <Analytics />
+      </Suspense>
       <Nav />
       <main id="app">{CONFIGURED ? children : <Setup />}</main>
       <div id="modal-root">

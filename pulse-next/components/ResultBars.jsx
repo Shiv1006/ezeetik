@@ -1,3 +1,5 @@
+import { Star } from "lucide-react";
+
 export function BarsHTML({ a }) {
   if (!a.total) return <p className="tiny muted">No answers yet</p>;
   return a.counts.map(([o, n]) => {
@@ -17,7 +19,19 @@ export function Distr({ a }) {
   if (!a.total) return <p className="tiny muted">No ratings yet</p>;
   return Object.entries(a.distr).sort((x, y) => x[0] - y[0]).map(([k, n]) => (
     <div className="rbar" key={k}>
-      <div className="lbl"><span>{a.q.type === "nps" ? "Score " + k : k + " ★"} · {n} {n === 1 ? "rating" : "ratings"}</span><b>{Math.round((n / a.total) * 100)}%</b></div>
+      <div className="lbl">
+        <span style={{ display: "inline-flex", alignItems: "center", gap: "4px" }}>
+          {a.q.type === "nps" ? (
+            `Score ${k}`
+          ) : (
+            <>
+              {k} <Star size={13} strokeWidth={1.65} fill="currentColor" style={{ color: "#ffb020" }} aria-hidden="true" />
+            </>
+          )}
+          {" "}· {n} {n === 1 ? "rating" : "ratings"}
+        </span>
+        <b>{Math.round((n / a.total) * 100)}%</b>
+      </div>
       <div className="track" role="progressbar" aria-label={`${k}: ${Math.round((n / a.total) * 100)}%`} aria-valuenow={Math.round((n / a.total) * 100)} aria-valuemin={0} aria-valuemax={100}>
         <div className="fill" style={{ width: Math.round((n / a.total) * 100) + "%" }} />
       </div>

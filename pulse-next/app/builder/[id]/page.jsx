@@ -8,9 +8,8 @@ import { CATEGORIES, MAX_REGULAR_Q, MIN_REGULAR_Q, QUESTION_TYPES, THEMES, newQu
 import { SURVEY_SEL, insertSurvey, q, reg, validateSurveyQuestions } from "@/lib/data";
 import { sb } from "@/lib/supabase";
 import { uid } from "@/lib/utils";
-import { Fail, Loading, NeedAuth } from "@/components/Ui";
-import { ArrowDown, ArrowUp, Copy, Eye, GripVertical, LockKeyhole, Puzzle, Trash2 } from "lucide-react";
-import { Icon } from "@/components/Ui";
+import { Fail, Icon, Loading, NeedAuth, StatusDot } from "@/components/Ui";
+import { ArrowDown, ArrowUp, BarChart3, Copy, Eye, GripVertical, LockKeyhole, Puzzle, Rocket, Share2, Star, Trash2 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -74,9 +73,9 @@ export default function Builder() {
           .maybeSingle()
       );
       if (!saved) throw new Error("Your changes weren't saved. Check that you own this survey and have permission to edit it.");
-      setSaveState("All changes saved ✓");
+      setSaveState("All changes saved");
     } catch (e) {
-      setSaveState("⚠ Save failed");
+      setSaveState("Save failed");
       // Show a friendly message instead of raw Supabase error
       const msg = e.message || "";
       if (msg.includes("permission denied") || msg.includes("42501")) {
@@ -116,10 +115,10 @@ export default function Builder() {
     return (
       <div className="wrap page">
         <div className="card empty">
-          <div className="big"><LockKeyhole size={38} /></div>
+          <div className="icon-status" aria-hidden="true"><LockKeyhole size={32} strokeWidth={1.5} /></div>
           <h1>Survey is live</h1>
           <p>Live surveys are locked and cannot be edited.</p>
-          <div style={{ display: "flex", justifyContent: "center", gap: ".6rem", flexWrap: "wrap", marginTop: "1rem" }}>
+          <div style={{ display: "flex", justifyContent: "center", gap: "8px", flexWrap: "wrap", marginTop: "16px" }}>
             <Link className="btn btn-p" href={`/s/${s.slug}`}>Open live survey</Link>
             <Link className="btn btn-g" href={`/results/${s.id}`}>View results</Link>
           </div>
@@ -179,7 +178,7 @@ export default function Builder() {
       await q(sb.from("surveys").update({ status: "published", published_at: new Date().toISOString() }).eq("id", s.id));
       const next = { ...ref.current, status: "published" };
       ref.current = next; setS(next);
-      toast("Published! 🎉");
+      toast("Survey published");
       openShare(next);
     } catch (e) { toast(e.message); }
   }
@@ -191,7 +190,7 @@ export default function Builder() {
         questions: JSON.parse(JSON.stringify(s.questions)).map((x) => ({ ...x, id: uid() })),
         expiresAt: s.expiresAt || null,
       });
-      toast("Duplicated ✨");
+      toast("Survey duplicated");
       router.push("/builder/" + c.id);
     } catch (e) { toast(e.message); }
   }
@@ -205,19 +204,27 @@ export default function Builder() {
 
   return (
     <div className="wrap page" style={{ maxWidth: 1240 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: ".8rem", flexWrap: "wrap", marginBottom: "1.3rem" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: "12px", flexWrap: "wrap", marginBottom: "20px" }}>
         <div style={{ minWidth: 0, flex: 1 }}>
           <input className="title-input" maxLength={200} value={s.title} onChange={(e) => field("title", e.target.value)} />
-          <div className="muted small" style={{ marginTop: ".3rem" }}>
-            {s.category} · {s.mode} mode · {s.status === "draft" ? "📝 Draft" : "🟢 Live"} · <span>{saveState}</span>
+          <div className="muted small" style={{ marginTop: "4px", display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+            <span>{s.category}</span>
+            <span>·</span>
+            <span>{s.mode} mode</span>
+            <span>·</span>
+            <span style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}>
+              <StatusDot tone={s.status === "draft" ? "muted" : "good"} />
+              {s.status === "draft" ? "Draft" : "Live"}
+            </span>
+            {saveState && <><span>·</span><span>{saveState}</span></>}
           </div>
         </div>
-        <div style={{ display: "flex", gap: ".5rem", flexWrap: "wrap" }}>
-          <button className="btn btn-g" onClick={duplicateSurvey}>⧉ Duplicate</button>
-          <Link className="btn btn-g" href={`/results/${s.id}`}>📊 Results</Link>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+          <button className="btn btn-g" onClick={duplicateSurvey}><Copy size={16} strokeWidth={1.65} aria-hidden="true" /> Duplicate</button>
+          <Link className="btn btn-g" href={`/results/${s.id}`}><BarChart3 size={16} strokeWidth={1.65} aria-hidden="true" /> Results</Link>
           {s.status === "draft"
-            ? <button className="btn btn-p" onClick={publish}>🚀 Publish</button>
-            : <button className="btn btn-p" onClick={() => openShare(s)}>↗ Share</button>}
+            ? <button className="btn btn-p" onClick={publish}><Rocket size={16} strokeWidth={1.65} aria-hidden="true" /> Publish</button>
+            : <button className="btn btn-p" onClick={() => openShare(s)}><Share2 size={16} strokeWidth={1.65} aria-hidden="true" /> Share</button>}
         </div>
       </div>
 
@@ -225,45 +232,50 @@ export default function Builder() {
         <div className="panel card">
           <h4>Question type</h4>
           <span className="chip">{QUESTION_TYPES[s.questions[0] ? s.questions[0].type : "single"].label}</span>
-          <button className="btn btn-p btn-s" style={{ width: "100%", marginTop: ".8rem" }} disabled={s.questions.length >= MAX_REGULAR_Q} onClick={addQ}>
+          <button className="btn btn-p btn-s" style={{ width: "100%", marginTop: "12px" }} disabled={s.questions.length >= MAX_REGULAR_Q} onClick={addQ}>
             Add question ({s.questions.length}/{MAX_REGULAR_Q})
           </button>
-          <p className="tiny muted" style={{ marginTop: ".5rem" }}>A survey needs at least {MIN_REGULAR_Q} questions.</p>
+          <p className="tiny muted" style={{ marginTop: "8px" }}>A survey needs at least {MIN_REGULAR_Q} questions.</p>
         </div>
 
         <div id="b-canvas">
-          {!s.questions.length && <div className="card empty"><div className="big"><Puzzle size={38} /></div>Add your first question from the left panel.</div>}
+          {!s.questions.length && <div className="card empty"><div className="icon-status" aria-hidden="true"><Puzzle size={32} strokeWidth={1.5} /></div>Add your first question from the left panel.</div>}
           {s.questions.map((x, i) => (
             <div className="card qcard" key={x.id}>
               <div className="qh">
                 <span className="qnum">{i + 1}</span>
-                <span className="chip"><Icon name={QUESTION_TYPES[x.type].icon} size={14} /> {QUESTION_TYPES[x.type].label}</span>
+                <span className="chip"><Icon name={QUESTION_TYPES[x.type].icon} size={14} strokeWidth={1.65} /> {QUESTION_TYPES[x.type].label}</span>
                 <div className="qtools">
-                  <button title="Move up" onClick={() => move(x.id, -1)} disabled={i === 0} style={i === 0 ? { opacity: 0.3 } : undefined}><ArrowUp size={16} /></button>
-                  <button title="Move down" onClick={() => move(x.id, 1)} disabled={i === s.questions.length - 1} style={i === s.questions.length - 1 ? { opacity: 0.3 } : undefined}><ArrowDown size={16} /></button>
-                  <button title="Duplicate" onClick={() => dupQ(x.id)}><Copy size={16} /></button>
-                  <button title={s.questions.length <= MIN_REGULAR_Q ? `Keep at least ${MIN_REGULAR_Q} questions` : "Delete"} style={{ color: "var(--bad)", opacity: s.questions.length <= MIN_REGULAR_Q ? 0.3 : undefined }} disabled={s.questions.length <= MIN_REGULAR_Q} onClick={() => delQ(x.id)}><Trash2 size={16} /></button>
+                  <button title="Move up" aria-label="Move question up" onClick={() => move(x.id, -1)} disabled={i === 0} style={i === 0 ? { opacity: 0.3 } : undefined}><ArrowUp size={16} strokeWidth={1.65} /></button>
+                  <button title="Move down" aria-label="Move question down" onClick={() => move(x.id, 1)} disabled={i === s.questions.length - 1} style={i === s.questions.length - 1 ? { opacity: 0.3 } : undefined}><ArrowDown size={16} strokeWidth={1.65} /></button>
+                  <button title="Duplicate" aria-label="Duplicate question" onClick={() => dupQ(x.id)}><Copy size={16} strokeWidth={1.65} /></button>
+                  <button title={s.questions.length <= MIN_REGULAR_Q ? `Keep at least ${MIN_REGULAR_Q} questions` : "Delete"} aria-label="Delete question" style={{ color: "var(--bad)", opacity: s.questions.length <= MIN_REGULAR_Q ? 0.3 : undefined }} disabled={s.questions.length <= MIN_REGULAR_Q} onClick={() => delQ(x.id)}><Trash2 size={16} strokeWidth={1.65} /></button>
                 </div>
               </div>
               <input className="qtext" value={x.text} placeholder="Type your question…" onChange={(e) => updQ(x.id, (y) => ({ ...y, text: e.target.value }))} />
-              {x.type === "yesno" && <div className="muted small" style={{ display: "flex", gap: ".5rem" }}><span className="chip">Yes</span><span className="chip">No</span></div>}
-              {x.type === "rating" && <div style={{ color: "#ffb020", fontSize: "1.3rem" }}>★★★★★ <span className="tiny muted">/ 5 stars</span></div>}
+              {x.type === "yesno" && <div className="muted small" style={{ display: "flex", gap: "8px" }}><span className="chip">Yes</span><span className="chip">No</span></div>}
+              {x.type === "rating" && (
+                <div style={{ display: "inline-flex", alignItems: "center", gap: "4px", color: "#ffb020" }}>
+                  {[1, 2, 3, 4, 5].map((n) => <Star key={n} size={18} strokeWidth={1.5} fill="currentColor" aria-hidden="true" />)}
+                  <span className="tiny muted" style={{ marginLeft: "4px" }}>/ 5 stars</span>
+                </div>
+              )}
               {x.type === "nps" && <div className="tiny muted">Respondents pick 0 (not likely) → 10 (very likely)</div>}
               {QUESTION_TYPES[x.type].hasOptions && (
                 <>
                   <div>
                     {x.options.map((o, j) => (
                       <div className="opt-row" key={j}>
-                        <span className="drag"><GripVertical size={18} /></span>
+                        <span className="drag"><GripVertical size={16} strokeWidth={1.65} /></span>
                         <input value={o} onChange={(e) => setOpt(x.id, j, e.target.value)} />
-                        <button className="btn btn-d btn-s" onClick={() => delOpt(x.id, j)}><Trash2 size={15} /></button>
+                        <button className="btn btn-d btn-s" onClick={() => delOpt(x.id, j)} aria-label="Remove option"><Trash2 size={16} strokeWidth={1.65} /></button>
                       </div>
                     ))}
                   </div>
                   <button className="btn btn-g btn-s" onClick={() => addOpt(x.id)}>+ Add option</button>
                 </>
               )}
-              <div style={{ display: "flex", alignItems: "center", gap: ".6rem", marginTop: ".9rem" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: "8px", marginTop: "16px" }}>
                 <label className="switch">
                   <input type="checkbox" checked={!!x.required} onChange={(e) => updQ(x.id, (y) => ({ ...y, required: e.target.checked }))} />
                   <span className="sl" />
@@ -273,7 +285,7 @@ export default function Builder() {
             </div>
           ))}
           <div className="builder-preview">
-            <a className="btn btn-g" href={`/s/${s.slug}?preview=all`} target="_blank" rel="noopener" onClick={preview}><Eye size={16} /> Preview</a>
+            <a className="btn btn-g" href={`/s/${s.slug}?preview=all`} target="_blank" rel="noopener" onClick={preview}><Eye size={16} strokeWidth={1.65} /> Preview</a>
           </div>
         </div>
 
@@ -328,8 +340,8 @@ export default function Builder() {
                 onChange={(e) => field("expiresAt", e.target.value ? new Date(e.target.value).getTime() : null)}
                 style={{ fontSize: ".82rem", padding: ".4rem .6rem" }}
               />
-              <p className="tiny muted" style={{ marginTop: ".2rem" }}>
-                {Date.now() > s.expiresAt ? "⚠️ Closed on: " : "Closes: "}
+              <p className="tiny muted" style={{ marginTop: "4px" }}>
+                {Date.now() > s.expiresAt ? "Closed on: " : "Closes: "}
                 {new Date(s.expiresAt).toLocaleString(undefined, { dateStyle: "short", timeStyle: "short" })}
               </p>
             </div>
